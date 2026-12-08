@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Léo Cuvilliez — Portfolio GEII</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  /* ─── RESET & BASE ─────────────────────────────────── */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --nav-w: 240px;
+    --accent: #7DF9C2;
+    --accent2: #A78BFA;
+    --white: #F0EEE9;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.12);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --transition: 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Section gradient stops — morphed by JS */
+    --grad-a: #0a0f1e;
+    --grad-b: #0f2a3f;
+    --grad-c: #0a1628;
+  }
+
+  html { scroll-behavior: smooth; font-size: 125%; }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--white);
+    background: #0a0f1e;
+    overflow-x: hidden;
+  }
+
+  /* ─── ANIMATED GRADIENT BACKGROUND ─────────────────── */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    transition: background 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Noise grain overlay */
+  #bg-canvas::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* ─── FLOATING ORBS ─────────────────────────────────── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 1.4s ease, transform 1.8s cubic-bezier(0.4,0,0.2,1), background 1.2s ease;
+  }
+  .orb.active { opacity: 0.18; }
+
+  /* ─── NAV ───────────────────────────────────────────── */
+  nav {
+    position: fixed;
+    left: 0; top: 0;
+    width: var(--nav-w);
+    height: 100vh;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 32px;
+    background: rgba(10, 15, 30, 0.4);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border-right: 1px solid var(--glass-border);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .nav-sub {
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(240,238,233,0.45);
+    margin-bottom: 52px;
+  }
+
+  nav ul { list-style: none; flex: 1; }
+
+  nav li { margin-bottom: 6px; }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: rgba(240,238,233,0.5);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.3px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  nav a .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+
+  nav a:hover,
+  nav a.active {
+    color: var(--white);
+    background: var(--glass);
+  }
+
+  nav a.active .dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .nav-footer {
+    font-size: 11px;
+    color: rgba(240,238,233,0.25);
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── SECTIONS ──────────────────────────────────────── */
+  main { margin-left: var(--nav-w); }
+
+  section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 80px 80px 80px 72px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-inner {
+    max-width: 760px;
+    width: 100%;
+  }
+
+  /* Section label */
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .section-tag::before {
+    content: '';
+    display: block;
+    width: 28px; height: 1px;
+    background: var(--accent);
+  }
+
+  section.visible .section-tag {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Headings */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 28px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s;
+  }
+
+  section.visible h1 { opacity: 1; transform: translateY(0); }
+
+  h2.section-heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(36px, 4vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin-bottom: 28px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s;
+  }
+  section.visible h2.section-heading { opacity: 1; transform: translateY(0); }
+
+  .lead {
+    font-size: 19px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(240,238,233,0.75);
+    margin-bottom: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease 0.2s, transform 0.7s ease 0.2s;
+  }
+  section.visible .lead { opacity: 1; transform: translateY(0); }
+
+  p.body-text {
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.75;
+    color: rgba(240,238,233,0.6);
+    margin-bottom: 16px;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+  }
+  section.visible p.body-text { opacity: 1; transform: translateY(0); }
+
+  /* ─── HERO SECTION ──────────────────────────────────── */
+  #accueil {
+    padding-top: 0;
+    min-height: 100vh;
+  }
+
+  .hero-name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(56px, 8vw, 110px);
+    line-height: 0.9;
+    letter-spacing: -4px;
+    margin-bottom: 32px;
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .hero-name span {
+    display: block;
+    background: linear-gradient(135deg, var(--white) 40%, rgba(240,238,233,0.4));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  section.visible .hero-name { opacity: 1; transform: translateY(0); }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(240,238,233,0.6);
+    margin-bottom: 32px;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.05s;
+  }
+  .hero-badge .pulse {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: pulse 2.5s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(125,249,194,0.5); }
+    70%  { box-shadow: 0 0 0 7px rgba(125,249,194,0); }
+    100% { box-shadow: 0 0 0 0 rgba(125,249,194,0); }
+  }
+  section.visible .hero-badge { opacity: 1; }
+
+  .scroll-hint {
+    margin-top: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(240,238,233,0.3);
+    opacity: 0;
+    transition: opacity 0.6s ease 0.5s;
+  }
+  section.visible .scroll-hint { opacity: 1; }
+  .scroll-line {
+    width: 40px; height: 1px;
+    background: rgba(240,238,233,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--accent);
+    animation: scanline 2s ease-in-out infinite;
+  }
+  @keyframes scanline {
+    0%   { left: -100%; }
+    50%, 100% { left: 100%; }
+  }
+
+  /* ─── CARDS (Projets, Compétences) ──────────────────── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 32px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease 0.35s, transform 0.7s ease 0.35s;
+  }
+  section.visible .cards-grid { opacity: 1; transform: translateY(0); }
+
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+  .card:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+    transform: translateY(-3px);
+  }
+  .card-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+  }
+  .card h3 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+  .card p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(240,238,233,0.55);
+  }
+  .card-tag {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    background: rgba(125,249,194,0.12);
+    color: var(--accent);
+  }
+
+  /* ─── SKILLS BARS ───────────────────────────────────── */
+  .skills-list {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease 0.35s, transform 0.7s ease 0.35s;
+  }
+  section.visible .skills-list { opacity: 1; transform: translateY(0); }
+
+  .skill-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .skill-pct { color: rgba(240,238,233,0.45); }
+  .skill-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .skill-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.5s;
+  }
+  section.visible .skill-fill { width: var(--pct); }
+
+  /* ─── PARCOURS TIMELINE ─────────────────────────────── */
+  .timeline {
+    margin-top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease 0.35s, transform 0.7s ease 0.35s;
+  }
+  section.visible .timeline { opacity: 1; transform: translateY(0); }
+
+  .tl-item {
+    display: flex;
+    gap: 24px;
+    padding-bottom: 36px;
+    position: relative;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .tl-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .tl-line {
+    flex: 1;
+    width: 1px;
+    background: var(--glass-border);
+    margin-top: 6px;
+  }
+  .tl-item:last-child .tl-line { display: none; }
+  .tl-content h3 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .tl-content p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(240,238,233,0.55);
+  }
+  .tl-year {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .tl-takeaway {
+    margin-top: 14px;
+    padding: 14px 16px;
+    background: var(--glass);
+    border-left: 2px solid var(--accent);
+    border-radius: 0 12px 12px 0;
+  }
+  .tl-takeaway-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .tl-takeaway p {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: rgba(240,238,233,0.8);
+  }
+
+  .parcours-summary {
+    margin-top: 32px;
+    padding: 20px 24px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease 0.45s, transform 0.7s ease 0.45s;
+  }
+  section.visible .parcours-summary { opacity: 1; transform: translateY(0); }
+  .parcours-summary h4 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .parcours-summary p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(240,238,233,0.7);
+  }
+
+  /* ─── PERSONNALITÉ ──────────────────────────────────── */
+  .personality-wrapper {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease 0.35s, transform 0.7s ease 0.35s;
+  }
+  section.visible .personality-wrapper { opacity: 1; transform: translateY(0); }
+
+  .personality-hero-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .personality-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .personality-type {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--white);
+  }
+  .personality-code {
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    background: rgba(167, 139, 250, 0.16);
+    color: var(--accent2);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+  }
+  .personality-hero-card p {
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: rgba(240,238,233,0.7);
+  }
+
+  .traits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .trait-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .trait-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+  .trait-category {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(240,238,233,0.45);
+  }
+  .trait-pct {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .trait-label {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--white);
+  }
+  .trait-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .trait-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    width: 0%;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.5s;
+  }
+  section.visible .trait-fill { width: var(--pct); }
+  .trait-desc {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: rgba(240,238,233,0.55);
+  }
+
+  /* ─── CONTACT ───────────────────────────────────────── */
+  .contact-links {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease 0.35s, transform 0.7s ease 0.35s;
+  }
+  section.visible .contact-links { opacity: 1; transform: translateY(0); }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    color: var(--white);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 400;
+    transition: all 0.3s ease;
+    max-width: 380px;
+  }
+  .contact-link:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.22);
+    transform: translateX(6px);
+  }
+  .contact-link .icon {
+    font-size: 20px;
+    width: 28px;
+    text-align: center;
+  }
+  .contact-link .label {
+    flex: 1;
+  }
+  .contact-link .value {
+    font-size: 13px;
+    color: rgba(240,238,233,0.45);
+  }
+
+  /* ─── DIVIDER ───────────────────────────────────────── */
+  .section-divider {
+    width: 40px; height: 1px;
+    background: var(--glass-border);
+    margin: 28px 0;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.25s;
+  }
+  section.visible .section-divider { opacity: 1; }
+
+  /* ─── SCROLL PROGRESS ───────────────────────────────── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 200;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* ─── RESPONSIVE ─────────────────────────────────────── */
+  @media (max-width: 800px) {
+    :root { --nav-w: 0px; }
+    nav { 
+      width: 100%; height: auto;
+      flex-direction: row;
+      align-items: center;
+      padding: 16px 24px;
+      border-right: none;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-sub, .nav-footer { display: none; }
+    .nav-logo { margin-bottom: 0; margin-right: 24px; }
+    nav ul { display: flex; gap: 4px; flex: 1; overflow-x: auto; margin-bottom: 0; }
+    nav li { margin-bottom: 0; }
+    nav a { padding: 8px 12px; font-size: 13px; }
+    main { margin-left: 0; margin-top: 64px; }
+    section { padding: 64px 28px; }
+    .hero-name { letter-spacing: -2px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- Background canvas -->
+<div id="bg-canvas"></div>
+
+<!-- Orbs -->
+<div class="orb" id="orb1" style="width:500px;height:500px;top:-100px;left:200px;"></div>
+<div class="orb" id="orb2" style="width:400px;height:400px;bottom:0;right:100px;"></div>
+<div class="orb" id="orb3" style="width:300px;height:300px;top:50%;left:50%;"></div>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">Léo Cuvilliez</div>
+  <div class="nav-sub">BUT GEII</div>
+  <ul>
+    <li><a href="#accueil"      class="active"><span class="dot"></span> Accueil</a></li>
+    <li><a href="#presentation"              ><span class="dot"></span> Présentation</a></li>
+    <li><a href="#parcours"                  ><span class="dot"></span> Parcours</a></li>
+    <li><a href="#projets"                   ><span class="dot"></span> Projets</a></li>
+    <li><a href="#competences"               ><span class="dot"></span> Compétences</a></li>
+    <li><a href="#personnalite"              ><span class="dot"></span> Personnalité</a></li>
+    <li><a href="#contact"                   ><span class="dot"></span> Contact</a></li>
+  </ul>
+  <div class="nav-footer">Portfolio 2026</div>
+</nav>
+
+<!-- Main content -->
+<main>
+
+  <!-- ACCUEIL -->
+  <section id="accueil">
+    <div class="section-inner">
+      <div class="hero-name">
+        <span>Léo</span>
+        <span>Cuvilliez</span>
+      </div>
+      <p class="lead">
+        Actuellement etudiant en BUT Génie Électrique et Informatique Industrielle — passionné par l'électronique, la programmation et les nouvelles technologies.
+      </p>
+      <p class="body-text">
+        Bienvenue sur mon portfolio. Ce site à été crée pour que je puise présenter mon parcours, mes projets et les compétences acquises durant ma formation à l'IUT d'Évry Paris-Saclay.
+      </p>
+      <div class="scroll-hint">
+        <div class="scroll-line"></div>
+        Scroller vers le bas pour continuer
+      </div>
+    </div>
+  </section>
+
+  <!-- PRÉSENTATION -->
+  <section id="presentation">
+    <div class="section-inner">
+      <div class="section-tag">À propos</div>
+      <h2 class="section-heading">Qui suis-je ?</h2>
+      <div class="section-divider"></div>
+      <p class="lead">
+        Je m'appelle Léo, étudiant en BUT GEII à l'IUT d'Évry Paris-Saclay. L'électronique et l'informatique industrielle sont donc au cœur de mon quotidien.
+      </p>
+      <p class="body-text">
+        Depuis mon plus jeune âge, je m'intéresse aux domaines de l'électronique et de l'informatique. J'aime comprendre comment les systèmes fonctionnent à tout les niveaux, des plus petits composant électronique jusqu'au logiciel embarqué.
+      </p>
+      <p class="body-text">
+        Ce portfolio me permet de présenter mon travail, mes projets et mon évolution au cours de ma formation. Chaque nouveau projet reflète une nouvelle compétence acquise ainsi qu'un nouveau problème résolu.
+      </p>
+    </div>
+  </section>
+
+  <!-- PARCOURS -->
+  <section id="parcours">
+    <div class="section-inner">
+      <div class="section-tag">Parcours</div>
+      <h2 class="section-heading">Mon chemin</h2>
+      <div class="section-divider"></div>
+      <p class="lead">Un parcours polyvalent qui combine apprentissages théoriques et projets concrets.</p>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-year">2022 — 2025</div>
+            <h3>Baccalauréat : Spécialité Math-Physique-SVT [Mention Bien]</h3>
+            <p>C’est au lycée que s’est véritablement développée ma passion pour la science et la technologie. C’est pourquoi j’ai décidé de choisir des spécialités scientifiques afin de pouvoir ensuite, une fois toutes les connaissances théoriques nécessaires emmagasinées, me diriger vers une formation plus concrète et pratique telle que le BUT GEII.</p>
+            <div class="tl-takeaway">
+              <div class="tl-takeaway-label">Ce que cela m'a apporté</div>
+              <p>Une solide rigueur scientifique, une méthodologie de résolution de problèmes complexes et des bases indispensables en mathématiques et en physique appliquée (lois de l'électricité, modélisation, raisonnement logique) sur lesquelles je m'appuie aujourd'hui au quotidien.</p>
+            </div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-content">
+            <div class="tl-year">2025 — Présent</div>
+            <h3>BUT GEII : IUT d'Évry Paris-Saclay</h3>
+            <p>Dans cette formation Génie Électrique et Informatique Industrielle, je développe actuellement mes compétences en électronique, automatisme et programmation embarquée (C, Python, Arduino, etc.).</p>
+            <div class="tl-takeaway">
+              <div class="tl-takeaway-label">Ce que cela m'a apporté</div>
+              <p>Le passage de la théorie à la pratique concrète : concevoir un système de A à Z (schéma, câblage, programmation, tests et débogage), travailler en autonomie comme en équipe, et comprendre le lien direct entre le matériel (hardware) et le logiciel (software).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="parcours-summary">
+        <h4>Bilan de mon parcours</h4>
+        <p>Cette progression m'a permis d'allier la rigueur analytique acquise au lycée au pragmatisme technique du BUT GEII. J'ai ainsi appris à aborder chaque projet avec méthode : analyser le besoin, modéliser la solution, puis la concrétiser et la fiabiliser par les tests.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJETS -->
+  <section id="projets">
+    <div class="section-inner">
+      <div class="section-tag">Projets</div>
+      <h2 class="section-heading">Ce que j'ai réalisé</h2>
+      <div class="section-divider"></div>
+      <p class="lead">Voici une liste non exhaustive des projets concrets que j'ai réalisés au fil de ma formation en GEII.</p>
+      <div class="cards-grid">
+        <div class="card">
+          <div class="card-icon">🤖🧭</div>
+          <h3>Robot Suiveur de ligne</h3>
+          <p>Conception et réalisation d’un robot suiveur de ligne à vitesse réglable purement électronique à l’aide de capteurs infrarouges et de télémètre connectés aux moteurs via un système de câblage. — schéma, montage et tests.</p>
+          <span class="card-tag">Électronique</span>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡🔊</div>
+          <h3>Métronome</h3>
+          <p>Conception et réalisation d’un circuit électronique jouant le rôle d’un métronome à fréquence variable, utilisant un haut-parleur commandé par un astable réglable grâce à un potentiomètre. — schéma, montage et tests.</p>
+          <span class="card-tag">Électronique</span>
+        </div>
+        <div class="card">
+          <div class="card-icon">💻𝄜</div>
+          <h3>Reversi</h3>
+          <p>Conception et réalisation d’un jeu de Reversi utilisant un tableau pour générer les lignes et les colonnes du plateau et un algorithme de validation des coups en respectant la logique des règles de placement et de retournement des pions adverses. — codage, tests et debug.</p>
+          <span class="card-tag">Programmation Python</span>
+        </div>
+        <div class="card">
+          <div class="card-icon">🤖🤼</div>
+          <h3>Robot Sumo Arduino</h3>
+          <p>Conception et réalisation d’un robot sumo entièrement autonome avec une stratégie de combat, utilisant un microcontrôleur Arduino pour faire le lien entre les capteurs avant et arrière et les moteurs. — codage, tests et debug.</p>
+          <span class="card-tag">Programmation Arduino</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPÉTENCES -->
+  <section id="competences">
+    <div class="section-inner">
+      <div class="section-tag">Compétences</div>
+      <h2 class="section-heading">Mon savoir-faire</h2>
+      <div class="section-divider"></div>
+      <p class="lead">Voici un tableau récapitulatif des différentes compétences techniques que j’ai acquises au cours de ma formation et à travers mes initiatives personnelles.</p>
+      <div class="skills-list">
+        <div class="skill-item">
+          <div class="skill-header"><span>Électronique analogique et numérique</span><span class="skill-pct">70%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="--pct:70%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-header"><span>Programmation C / Python / Arduino</span><span class="skill-pct">85%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="--pct:85%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-header"><span>Informatique industrielle</span><span class="skill-pct">85%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="--pct:85%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-header"><span>Automatisme</span><span class="skill-pct">70%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="--pct:70%"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-header"><span>Web (HTML)</span><span class="skill-pct">60%</span></div>
+          <div class="skill-bar"><div class="skill-fill" style="--pct:60%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSONNALITÉ -->
+  <section id="personnalite">
+    <div class="section-inner">
+      <div class="section-tag">Personnalité</div>
+      <h2 class="section-heading">Mon profil</h2>
+      <div class="section-divider"></div>
+      <p class="lead">Au-delà des compétences techniques, voici les résultats de mon test de personnalité (16Personalities) et la manière dont ils reflètent ma façon de travailler.</p>
+
+      <div class="personality-wrapper">
+        <div class="personality-hero-card">
+          <div class="personality-header">
+            <div class="personality-type">Avocat</div>
+            <span class="personality-code">INFJ-T</span>
+          </div>
+          <p>
+            Le profil <strong>Avocat (INFJ-T)</strong> associe idéalisme, perspicacité et créativité. Dans mes études comme dans mes projets techniques, cela se traduit par une forte capacité de concentration, le goût de comprendre les systèmes en profondeur et une envie sincère de concevoir des solutions utiles et bien pensées.
+          </p>
+        </div>
+
+        <div class="traits-grid">
+          <div class="trait-card">
+            <div class="trait-top">
+              <span class="trait-category">Énergie</span>
+              <span class="trait-pct">76%</span>
+            </div>
+            <div class="trait-label">Introverti</div>
+            <div class="trait-bar"><div class="trait-fill" style="--pct:76%"></div></div>
+            <p class="trait-desc">Calme, réfléchi et attentif : je privilégie l'analyse approfondie et l'écoute avant d'agir.</p>
+          </div>
+
+          <div class="trait-card">
+            <div class="trait-top">
+              <span class="trait-category">Esprit</span>
+              <span class="trait-pct">58%</span>
+            </div>
+            <div class="trait-label">Intuitif</div>
+            <div class="trait-bar"><div class="trait-fill" style="--pct:58%"></div></div>
+            <p class="trait-desc">Curieux des concepts et de l'innovation, j'aime anticiper et imaginer des solutions nouvelles.</p>
+          </div>
+
+          <div class="trait-card">
+            <div class="trait-top">
+              <span class="trait-category">Caractère</span>
+              <span class="trait-pct">54%</span>
+            </div>
+            <div class="trait-label">Sensible</div>
+            <div class="trait-bar"><div class="trait-fill" style="--pct:54%"></div></div>
+            <p class="trait-desc">Empathique et impliqué, j'accorde de l'importance à la cohésion et à l'entraide dans un groupe.</p>
+          </div>
+
+          <div class="trait-card">
+            <div class="trait-top">
+              <span class="trait-category">Tactiques</span>
+              <span class="trait-pct">51%</span>
+            </div>
+            <div class="trait-label">Organisé</div>
+            <div class="trait-bar"><div class="trait-fill" style="--pct:51%"></div></div>
+            <p class="trait-desc">Méthodique tout en restant adaptable face aux imprévus techniques rencontrés en projet.</p>
+          </div>
+
+          <div class="trait-card">
+            <div class="trait-top">
+              <span class="trait-category">Identité</span>
+              <span class="trait-pct">65%</span>
+            </div>
+            <div class="trait-label">Agité</div>
+            <div class="trait-bar"><div class="trait-fill" style="--pct:65%"></div></div>
+            <p class="trait-desc">En constante remise en question constructive pour améliorer la qualité et la fiabilité de mon travail.</p>
+          </div>
+
+          <div class="trait-card">
+            <div class="trait-top">
+              <span class="trait-category">Traits complémentaires</span>
+              <span class="trait-pct">54% / 20%</span>
+            </div>
+            <div class="trait-label">Perfectionnisme &amp; Ambition</div>
+            <div class="trait-bar"><div class="trait-fill" style="--pct:54%"></div></div>
+            <p class="trait-desc">Souci du travail bien fait (54 %) et motivation guidée par la passion technique plutôt que la compétition (20 %).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-inner">
+      <div class="section-tag">Contact</div>
+      <h2 class="section-heading">Me contacter</h2>
+      <div class="section-divider"></div>
+      <p class="lead">
+        Je suis disponible, si vous souhaitez me contacter pour discuter d'un projet ou d'une opportunité professionnelle.<br>N’hésitez pas à me contacter via mes coordonnées ci-dessous :
+      </p>
+      <div class="contact-links">
+        <a href="mailto:leochips@outlook.fr" class="contact-link">
+          <span class="icon">✉️</span>
+          <span class="label">Email</span>
+          <span class="value">leochips@outlook.fr</span>
+        </a>
+        <a onclick="return false;" target="_blank" class="contact-link">
+          <span class="icon">📱</span>
+          <span class="label">Téléphone</span>
+          <span class="value">06 52 47 65 47</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ── Section gradient themes ──────────────────────────────
+const themes = {
+  accueil:      { bg: ['#050d1f','#0d1b3e','#0a1628'], orb1: '#1a3a7a', orb2: '#0d2f6e' },
+  presentation: { bg: ['#071218','#0c2230','#071520'], orb1: '#0e4060', orb2: '#0a2a40' },
+  parcours:     { bg: ['#100b1e','#1a0e35','#0d0b20'], orb1: '#3a1a6e', orb2: '#2a0e50' },
+  projets:      { bg: ['#071a12','#0d2e1e','#051410'], orb1: '#0f4030', orb2: '#0a2e20' },
+  competences:  { bg: ['#0d0f2a','#141835','#090b20'], orb1: '#1a2070', orb2: '#2a1060' },
+  personnalite: { bg: ['#140b24','#22103d','#0d081a'], orb1: '#4c1d95', orb2: '#2e1065' },
+  contact:      { bg: ['#0e0e0e','#181818','#0a0a0a'], orb1: '#222222', orb2: '#1a1a1a' },
+};
+
+const bgCanvas = document.getElementById('bg-canvas');
+const orb1 = document.getElementById('orb1');
+const orb2 = document.getElementById('orb2');
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('nav a');
+const progressBar = document.getElementById('progress-bar');
+
+let currentSection = 'accueil';
+let ticking = false;
+
+function applyTheme(sectionId) {
+  const t = themes[sectionId] || themes.accueil;
+  bgCanvas.style.background = `
+    radial-gradient(ellipse at top left, ${t.bg[0]} 0%, transparent 60%),
+    radial-gradient(ellipse at bottom right, ${t.bg[1]} 0%, transparent 60%),
+    ${t.bg[2]}
+  `;
+  orb1.style.background = t.orb1;
+  orb2.style.background = t.orb2;
+}
+
+function onScroll() {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      const scrollY = window.scrollY;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docH > 0 ? (scrollY / docH) * 100 : 0;
+      progressBar.style.width = pct + '%';
+
+      // Detect which section is in view
+      let active = null;
+      sections.forEach(sec => {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.5 && rect.bottom >= window.innerHeight * 0.5) {
+          active = sec.id;
+        }
+        // Reveal animation
+        if (rect.top < window.innerHeight * 0.85) {
+          sec.classList.add('visible');
+        }
+      });
+
+      if (active && active !== currentSection) {
+        currentSection = active;
+        applyTheme(active);
+
+        navLinks.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + active);
+        });
+      }
+
+      // Orb parallax
+      orb1.style.transform = `translate(${scrollY * 0.04}px, ${scrollY * -0.06}px)`;
+      orb2.style.transform = `translate(${scrollY * -0.03}px, ${scrollY * 0.05}px)`;
+
+      ticking = false;
+    });
+    ticking = true;
+  }
+}
+
+// Init
+window.addEventListener('scroll', onScroll, { passive: true });
+applyTheme('accueil');
+orb1.classList.add('active');
+orb2.classList.add('active');
+
+// Initial reveal
+setTimeout(() => {
+  sections[0].classList.add('visible');
+}, 100);
+
+onScroll();
+</script>
+</body>
+</html>
